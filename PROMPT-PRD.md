@@ -15,6 +15,8 @@ Buatkan PRD.md untuk web app saya. PRD ini akan dibaca skill /blueprint di Claud
 Next.js (App Router), Supabase (database, login, storage), deploy ke Vercel.
 
 ## Peran dan fitur
+[Kalau aplikasi tidak butuh login, tulis "Tanpa login" lalu daftar fiturnya saja.]
+
 [Nama peran 1, contoh: Pemilik]:
 - [fitur]
 - [fitur]
@@ -40,8 +42,8 @@ Next.js (App Router), Supabase (database, login, storage), deploy ke Vercel.
 
 Aturan saat menulis PRD:
 1. Sebelum menulis, tanyakan hal yang belum jelas, maksimal 5 pertanyaan. Tiap pertanyaan punya pilihan, yang disarankan di urutan pertama dengan label "(Rekomendasi)" dan alasan singkat. Jangan menebak.
-2. Pecah fitur jadi modul berurutan (01, 02, ...). Modul pertama selalu login dan peran, modul terakhir selalu deploy. Tiap modul cukup kecil untuk dikerjakan dalam satu sesi.
-3. Untuk tiap modul tulis: tujuan, alur pengguna, data yang disentuh, aturan akses per peran, dan kriteria selesai yang bisa dicek dengan mengklik aplikasinya.
+2. Pecah fitur jadi modul berurutan (00, 01, 02, ...). Modul 00 selalu "Setup proyek" (cukup tulis judulnya dan "isi mengikuti skill /blueprint"). Modul login dan peran hanya ada bila aplikasi butuh login, dan ditaruh sebelum modul yang memakainya (biasanya 01). Modul terakhir selalu deploy. Tiap modul cukup kecil untuk dikerjakan dalam satu sesi.
+3. Untuk tiap modul tulis: tujuan, alur pengguna, data yang disentuh, aturan akses per peran (atau "semua pengunjung" bila tanpa login), dan kriteria selesai yang bisa dicek dengan mengklik aplikasinya.
 4. Bagian Keamanan wajib ada: RLS aktif di semua tabel dengan policy per aksi, hak akses dan validasi input dicek di server, kunci rahasia tidak pernah ada di sisi browser, dan setiap poin "Yang TIDAK boleh terjadi" dijadikan edge case yang wajib diuji.
 5. Tulis bagian "Di luar lingkup" untuk fitur yang sengaja tidak dibuat sekarang.
 6. Bahasa Indonesia yang jelas untuk orang awam. Tanpa kode.
@@ -53,7 +55,8 @@ Struktur PRD.md:
 ## 2. Pengguna dan peran
 ## 3. Data
 ## 4. Modul
-### Modul 01 – Login dan peran
+### Modul 00 – Setup proyek
+### Modul 01 – Login dan peran (hanya bila butuh login; kalau tidak, Modul 01 langsung fitur pertama)
 ### Modul 02 – ...
 ### Modul NN – Deploy
 ## 5. Keamanan dan edge case wajib

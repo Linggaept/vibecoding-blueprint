@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # /blueprint
 
-Skill ini dijalankan sekali per proyek, sebelum ada kode aplikasi. Tugasnya hanya menyiapkan aturan dan rencana. Jangan menulis kode aplikasi, jangan menjalankan create-next-app, dan jangan memasang library di skill ini.
+Skill ini dijalankan sekali per proyek, sebelum ada kode aplikasi. Tugasnya hanya menyiapkan aturan dan rencana. Jangan menulis kode aplikasi, jangan menjalankan create-next-app, dan jangan memasang library di skill ini. Semua itu dikerjakan di Modul 00.
 
 Pengguna bukan programmer. Jelaskan dengan bahasa sehari-hari dan ringkas, dalam Bahasa Indonesia.
 
@@ -15,7 +15,7 @@ Pengguna bukan programmer. Jelaskan dengan bahasa sehari-hari dan ringkas, dalam
 2. Kalau `RULES.md` atau `PROGRESS.md` sudah ada: jangan ditimpa. Tanyakan ke pengguna dengan pilihan:
    - Batalkan, proyek ini sudah pernah di-blueprint (Rekomendasi)
    - Buat ulang, berkas lama disimpan sebagai `.bak`
-3. Kalau `CLAUDE.md` sudah ada dan bukan buatan skill ini: jangan ditimpa. Tambahkan baris `@RULES.md` dan `@PROGRESS.md` di paling atas, lalu beri tahu pengguna.
+3. Kalau `CLAUDE.md` sudah ada dan belum berisi baris `@RULES.md`: jangan ditimpa. Tambahkan baris `@RULES.md` dan `@PROGRESS.md` di paling atas, lalu beri tahu pengguna.
 
 ## Langkah 2 – Baca PRD
 Baca `PRD.md` sampai habis. Catat: nama aplikasi, daftar peran, daftar modul beserta isinya, data yang dicatat, daftar "Yang TIDAK boleh terjadi", data publik, dan referensi tampilan.
@@ -24,15 +24,18 @@ Baca `PRD.md` sampai habis. Catat: nama aplikasi, daftar peran, daftar modul bes
 Tanya hanya hal yang tidak dijawab PRD. Pakai tool pertanyaan (AskUserQuestion) bila tersedia. Setiap pertanyaan punya pilihan, yang disarankan di urutan pertama dengan label "(Rekomendasi)" dan alasan satu kalimat.
 
 Pertanyaan yang biasanya perlu:
-- Jumlah peran, bila PRD tidak jelas. Rekomendasi: 2 peran.
-- Ada data yang boleh dilihat tanpa login? Rekomendasi: tidak ada.
+- Butuh login atau tidak, bila PRD tidak jelas. Rekomendasi: sesuai fitur di PRD (ada data pribadi atau peran berbeda → login).
+- Jumlah peran, bila PRD memakai login tapi perannya tidak jelas. Rekomendasi: 2 peran.
+- Ada data yang boleh dilihat tanpa login (hanya bila memakai login)? Rekomendasi: tidak ada.
 - Modul yang terlalu besar untuk satu sesi: dipecah dua? Rekomendasi: dipecah.
 
-Jangan menanyakan stack. Stack dikunci: Next.js (App Router), Supabase, deploy ke Vercel.
+Jangan menanyakan stack. Stack dikunci: Next.js (App Router), Supabase cloud (supabase.com, disambung lewat MCP), Vitest untuk test, deploy ke Vercel.
 
 ## Langkah 4 – Susun daftar modul
 Aturan penyusunan:
-- Modul 01 selalu login dan peran. Modul terakhir selalu deploy.
+- Modul 00 selalu "Setup proyek", isinya dari `templates/module-00-setup.md` (tidak perlu dari PRD).
+- Modul login dan peran hanya dibuat bila PRD memakai login, dan ditaruh sebelum modul pertama yang memakainya (biasanya 01). Aplikasi tanpa login: tidak ada modul login, dan aturan akses ditulis untuk "semua pengunjung".
+- Modul terakhir selalu deploy, isinya dari `templates/module-deploy.md` ditambah hal deploy yang disebut PRD.
 - Urutkan supaya tiap modul hanya bergantung pada modul sebelumnya.
 - Tiap modul cukup kecil untuk dikerjakan dalam satu sesi Claude Code. Kalau satu modul menyentuh lebih dari 3 tabel atau lebih dari 4 halaman, pecah.
 - Setiap poin "Yang TIDAK boleh terjadi" di PRD harus masuk sebagai edge case wajib di modul yang relevan. Tidak boleh ada yang tercecer.
@@ -42,30 +45,35 @@ Tunjukkan daftar modul (nomor, nama, isi satu kalimat) ke pengguna dan minta per
 ## Langkah 5 – Tulis berkas
 Setelah disetujui, buat berkas berikut. Template ada di `${CLAUDE_SKILL_DIR}/templates/`.
 
-1. `docs/modules/NN-nama-kebab.md` untuk tiap modul, dari `templates/module.md`. Isi semua bagian dari PRD. Tabel aturan akses memakai nama peran dari PRD.
-2. `RULES.md`: salin dari `templates/RULES.md` apa adanya.
-3. `PROGRESS.md`: dari `templates/PROGRESS.md`. Isi tabel modul dengan semua modul berstatus "belum". Bagian "Lanjut dari sini": modul berikutnya 01.
-4. `CLAUDE.md`: salin dari `templates/CLAUDE.md` (kecuali sudah ada, lihat Langkah 1).
-5. `.claude/settings.json`: salin dari `templates/settings.json`. Kalau sudah ada, gabungkan isi `permissions.deny` tanpa menghapus aturan lama.
-6. `.gitignore`: pastikan ada baris `.env*` dan `!.env.example`. Tambahkan bila belum ada; jangan hapus baris lain.
-7. Folder `docs/reports/` (kosong, dengan berkas `.gitkeep`) dan folder `design/` bila belum ada.
+1. `docs/modules/00-setup-proyek.md`: salin dari `templates/module-00-setup.md`.
+2. `docs/modules/NN-nama-kebab.md` untuk modul 01 sampai sebelum deploy, dari `templates/module.md`. Isi semua bagian dari PRD. Tabel aturan akses memakai nama peran dari PRD, atau satu kolom "Pengunjung" bila tanpa login.
+3. Berkas modul deploy (`docs/modules/NN-deploy.md`): salin dari `templates/module-deploy.md`, ganti `NN` dengan nomornya, tambahkan hal deploy dari PRD di bagian "Catatan dari PRD".
+4. `RULES.md`: salin dari `templates/RULES.md` apa adanya.
+5. `PROGRESS.md`: dari `templates/PROGRESS.md`. Isi tabel modul dengan semua modul (mulai 00) berstatus "belum". Bagian "Lanjut dari sini": modul berikutnya 00.
+6. `CLAUDE.md`: salin dari `templates/CLAUDE.md` (kecuali sudah ada, lihat Langkah 1).
+7. `.claude/settings.json`: salin dari `templates/settings.json`. Kalau sudah ada, gabungkan isi `permissions.deny` tanpa menghapus aturan lama.
+8. `.gitignore`: pastikan ada baris `.env*` dan `!.env.example`. Tambahkan bila belum ada; jangan hapus baris lain.
+9. `.env.example`: salin dari `templates/env.example` (hanya nama variabel, tanpa nilai).
+10. Folder `docs/reports/` dan `supabase/migrations/` (masing-masing dengan berkas `.gitkeep`), dan folder `design/` bila belum ada.
 
 Jangan membaca atau membuat `.env` maupun `.env.local`.
 
 ## Langkah 6 – Git
 - Bila folder belum repo git: jalankan `git init`.
 - Commit pertama hanya atas izin pengguna. Tanyakan dengan pilihan: commit sekarang dengan pesan `chore: add project blueprint` (Rekomendasi) / jangan commit dulu.
-- Jangan push di skill ini.
+- Jangan push di skill ini. Repo GitHub dibuat di Modul 00.
 
 ## Langkah 7 – Penutup
 Sampaikan ke pengguna, singkat:
 1. Berkas yang dibuat.
 2. Daftar modul.
-3. Langkah berikutnya: ketik `/clear`, lalu "mulai modul 01". Mulai dari situ, setiap modul mengikuti alur di RULES.md: plan, persetujuan, kerjakan, cek, laporan, cek tampilan, push.
+3. Yang perlu disiapkan sebelum Modul 00: akun GitHub, akun Supabase, akun Vercel, Node.js versi 20 atau lebih baru, git, dan GitHub CLI (`gh`).
+4. Langkah berikutnya: ketik `/clear`, lalu "mulai modul 00". Mulai dari situ, setiap modul mengikuti alur di RULES.md: plan, persetujuan, kerjakan, cek, laporan, cek tampilan, push.
 
 ## Cek sebelum selesai
 - [ ] Semua poin "Yang TIDAK boleh terjadi" di PRD muncul sebagai edge case di salah satu berkas modul.
-- [ ] Modul pertama login dan peran, modul terakhir deploy.
-- [ ] `.env*` ada di `.gitignore`.
+- [ ] Modul 00 setup, modul login ada hanya bila PRD memakai login (sebelum modul yang memakainya), modul terakhir deploy.
+- [ ] `.env*` dan `!.env.example` ada di `.gitignore`; `.env.example` tanpa nilai.
+- [ ] Folder `supabase/migrations/` ada.
 - [ ] `CLAUDE.md` berisi `@RULES.md` dan `@PROGRESS.md`.
 - [ ] Tidak ada kode aplikasi yang ditulis.
