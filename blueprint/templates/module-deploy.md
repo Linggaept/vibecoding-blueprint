@@ -16,9 +16,12 @@ Langkah yang harus dilakukan pengguna sendiri ditandai **(pengguna)**.
 Mulai dari modul ini, setiap push ke `main` langsung jadi deploy production, dan database berisi data pengguna asli.
 
 ## Kriteria selesai
-- [ ] URL production terbuka dan alur utama berjalan (login berhasil, bila ada).
+- [ ] URL production terbuka, dan halaman publik tampil tanpa login (bila ada).
+- [ ] Alur utama berjalan dari awal sampai akhir di URL production (login berhasil, bila ada).
 - [ ] Semua migration tercatat di Supabase (`list_migrations`).
 - [ ] Temuan `npm audit` dan `get_advisors` sudah dilaporkan.
+- [ ] Mencari nama dan nilai kunci rahasia di View Source dan DevTools (Sources, Network) di URL production tidak menemukan apa-apa.
+- [ ] Semua edge case di PRD bagian 5 diuji ulang di URL production dan lolos.
 
 ## Edge case wajib diuji
 - E1: Kunci rahasia (service role/secret) tidak ada di variabel berawalan `NEXT_PUBLIC_` (cek daftar env di Vercel).

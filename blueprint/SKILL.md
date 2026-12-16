@@ -18,7 +18,7 @@ Pengguna bukan programmer. Jelaskan dengan bahasa sehari-hari dan ringkas, dalam
 3. Kalau `CLAUDE.md` sudah ada dan belum berisi baris `@RULES.md`: jangan ditimpa. Tambahkan baris `@RULES.md` dan `@PROGRESS.md` di paling atas, lalu beri tahu pengguna.
 
 ## Langkah 2 – Baca PRD
-Baca `PRD.md` sampai habis. Catat: nama aplikasi, daftar peran, daftar modul beserta isinya, data yang dicatat, daftar "Yang TIDAK boleh terjadi", data publik, dan referensi tampilan.
+Baca `PRD.md` sampai habis. Catat: nama aplikasi, layanan pihak ketiga, daftar peran beserta cara mendapatnya, data yang dicatat (termasuk kolom "disalin" dan file/bucket), alur status, daftar modul beserta isinya (alur, aturan akses, validasi, catatan khusus, kriteria selesai), aturan keamanan dan RLS per data di bagian 5, tabel edge case di bagian 5, bagian Di luar lingkup, dan referensi tampilan.
 
 ## Langkah 3 – Tanyakan yang kurang (maksimal 3 pertanyaan)
 Tanya hanya hal yang tidak dijawab PRD. Pakai tool pertanyaan (AskUserQuestion) bila tersedia. Setiap pertanyaan punya pilihan, yang disarankan di urutan pertama dengan label "(Rekomendasi)" dan alasan satu kalimat.
@@ -38,7 +38,7 @@ Aturan penyusunan:
 - Modul terakhir selalu deploy, isinya dari `templates/module-deploy.md` ditambah hal deploy yang disebut PRD.
 - Urutkan supaya tiap modul hanya bergantung pada modul sebelumnya.
 - Tiap modul cukup kecil untuk dikerjakan dalam satu sesi Claude Code. Kalau satu modul menyentuh lebih dari 3 tabel atau lebih dari 4 halaman, pecah.
-- Setiap poin "Yang TIDAK boleh terjadi" di PRD harus masuk sebagai edge case wajib di modul yang relevan. Tidak boleh ada yang tercecer.
+- Setiap baris tabel edge case di PRD bagian 5 (dan setiap poin "Yang TIDAK boleh terjadi") harus masuk sebagai edge case wajib di modul yang relevan, lengkap dengan cara mengujinya. Edge case yang berlaku untuk seluruh aplikasi (misalnya kunci rahasia bocor ke browser) masuk ke modul deploy. Tidak boleh ada yang tercecer.
 
 Tunjukkan daftar modul (nomor, nama, isi satu kalimat) ke pengguna dan minta persetujuan sebelum menulis berkas. Kalau pengguna minta ubah, ubah dulu lalu tunjukkan lagi.
 
@@ -46,14 +46,14 @@ Tunjukkan daftar modul (nomor, nama, isi satu kalimat) ke pengguna dan minta per
 Setelah disetujui, buat berkas berikut. Template ada di `${CLAUDE_SKILL_DIR}/templates/`.
 
 1. `docs/modules/00-setup-proyek.md`: salin dari `templates/module-00-setup.md`.
-2. `docs/modules/NN-nama-kebab.md` untuk modul 01 sampai sebelum deploy, dari `templates/module.md`. Isi semua bagian dari PRD. Tabel aturan akses memakai nama peran dari PRD, atau satu kolom "Pengunjung" bila tanpa login.
-3. Berkas modul deploy (`docs/modules/NN-deploy.md`): salin dari `templates/module-deploy.md`, ganti `NN` dengan nomornya, tambahkan hal deploy dari PRD di bagian "Catatan dari PRD".
+2. `docs/modules/NN-nama-kebab.md` untuk modul 01 sampai sebelum deploy, dari `templates/module.md`. Isi semua bagian dari PRD: tujuan, alur, data, aturan akses (gabungan aturan akses modul dan RLS per data di bagian 5), validasi, catatan khusus, kriteria selesai, dan edge case. Tabel aturan akses memakai nama peran dari PRD, atau satu kolom "Pengunjung" bila tanpa login. Bagian Validasi dan Catatan khusus dihapus bila PRD tidak mengisinya. Jangan menyalin teks `[ ... ]` dari PRD.
+3. Berkas modul deploy (`docs/modules/NN-deploy.md`): salin dari `templates/module-deploy.md`, ganti `NN` dengan nomornya. Langkah deploy dari PRD yang belum ada (misalnya mengubah alamat callback/webhook layanan luar) disisipkan ke "Alur kerja" sebelum langkah buka URL production. Kriteria selesai dari PRD digabung ke "Kriteria selesai" tanpa dobel. Bagian "Catatan dari PRD" hanya untuk sisanya.
 4. `RULES.md`: salin dari `templates/RULES.md` apa adanya.
 5. `PROGRESS.md`: dari `templates/PROGRESS.md`. Isi tabel modul dengan semua modul (mulai 00) berstatus "belum". Bagian "Lanjut dari sini": modul berikutnya 00.
 6. `CLAUDE.md`: salin dari `templates/CLAUDE.md` (kecuali sudah ada, lihat Langkah 1).
 7. `.claude/settings.json`: salin dari `templates/settings.json`. Kalau sudah ada, gabungkan isi `permissions.deny` tanpa menghapus aturan lama.
 8. `.gitignore`: pastikan ada baris `.env*` dan `!.env.example`. Tambahkan bila belum ada; jangan hapus baris lain.
-9. `.env.example`: salin dari `templates/env.example` (hanya nama variabel, tanpa nilai).
+9. `.env.example`: salin dari `templates/env.example`, lalu tambahkan nama variabel untuk tiap layanan pihak ketiga di PRD, tanpa nilai. Kunci yang boleh terbaca di browser diberi awalan `NEXT_PUBLIC_`; kunci rahasia tidak boleh. Nama variabel mengikuti dokumentasi resmi layanan itu; kalau belum pasti, tulis nama sementara dengan komentar `# cek nama di dokumentasi <layanan> saat modulnya dikerjakan`.
 10. Folder `docs/reports/` dan `supabase/migrations/` (masing-masing dengan berkas `.gitkeep`), dan folder `design/` bila belum ada.
 
 Jangan membaca atau membuat `.env` maupun `.env.local`.
@@ -71,7 +71,9 @@ Sampaikan ke pengguna, singkat:
 4. Langkah berikutnya: ketik `/clear`, lalu "mulai modul 00". Mulai dari situ, setiap modul mengikuti alur di RULES.md: plan, persetujuan, kerjakan, cek, laporan, cek tampilan, push.
 
 ## Cek sebelum selesai
-- [ ] Semua poin "Yang TIDAK boleh terjadi" di PRD muncul sebagai edge case di salah satu berkas modul.
+- [ ] Semua baris tabel edge case PRD bagian 5 dan semua poin "Yang TIDAK boleh terjadi" muncul sebagai edge case (dengan cara uji) di salah satu berkas modul.
+- [ ] Tiap layanan pihak ketiga di PRD punya nama variabel di `.env.example`, dan kunci rahasia tidak berawalan `NEXT_PUBLIC_`.
+- [ ] Tidak ada teks `[ ... ]` yang tersalin ke berkas modul.
 - [ ] Modul 00 setup, modul login ada hanya bila PRD memakai login (sebelum modul yang memakainya), modul terakhir deploy.
 - [ ] `.env*` dan `!.env.example` ada di `.gitignore`; `.env.example` tanpa nilai.
 - [ ] Folder `supabase/migrations/` ada.
