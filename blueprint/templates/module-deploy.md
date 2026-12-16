@@ -21,8 +21,8 @@ Mulai dari modul ini, setiap push ke `main` langsung jadi deploy production, dan
 - [ ] Temuan `npm audit` dan `get_advisors` sudah dilaporkan.
 
 ## Edge case wajib diuji
-- E1: Kunci rahasia (service role/secret) ada di variabel berawalan `NEXT_PUBLIC_` (cek daftar env di Vercel).
-- E2: Bila memakai login: login di URL production gagal karena URL redirect belum diatur (coba login dari URL production).
+- E1: Kunci rahasia (service role/secret) tidak ada di variabel berawalan `NEXT_PUBLIC_` (cek daftar env di Vercel).
+- E2: Bila memakai login: login dari URL production berhasil, tidak gagal karena URL redirect belum diatur (coba login dari URL production).
 
 ## Catatan dari PRD
 (hal deploy yang disebut PRD, misalnya domain sendiri)

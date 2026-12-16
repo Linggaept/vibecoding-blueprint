@@ -6,7 +6,8 @@
       "Read(./.env.local)",
       "Read(./.env.*.local)",
       "Read(./.env.production)",
-      "Read(./.env.development)"
+      "Read(./.env.development)",
+      "Read(./.env.test)"
     ]
   }
 }
